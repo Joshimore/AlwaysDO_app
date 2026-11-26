@@ -1,7 +1,7 @@
 package todo
 
 import (
-	"fmt"
+
 	"time"
 )
 
@@ -23,7 +23,6 @@ func NextID(tasks []Task) int {
 	maxID := 0
 
 	for i := 0; i < len(tasks); i++ {
-		fmt.Println(tasks[i].ID)
 
 		if tasks[i].ID > maxID {
 			maxID = tasks[i].ID

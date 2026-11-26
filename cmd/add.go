@@ -1,12 +1,14 @@
 /*
 Copyright © 2026 Joshimore <https://github.com/Joshimore/AlwaysDO_app>
 */
+
+
 package cmd
 
 import (
-	"fmt"
 	"alwaysdo/internal/storage"
 	"alwaysdo/internal/todo"
+	"fmt"
 	"github.com/spf13/cobra"
 )
 
@@ -20,7 +22,7 @@ var addCmd = &cobra.Command{
 
 		tasks, err := storage.LoadTasks(path)
 
-		if err != nil{
+		if err != nil {
 			fmt.Println(cmd.ErrOrStderr(), "Error loading tasks:", err)
 			return
 		}
@@ -29,7 +31,17 @@ var addCmd = &cobra.Command{
 
 		id := todo.NextID(tasks)
 
-		newTask := todo.NewTask(id, args[0], "general")	
+		newTask := todo.NewTask(id, args[0], "general")
+		tasks = append(tasks, newTask)
+
+		err = storage.SaveTasks(path, tasks)
+		if err != nil{
+			fmt.Fprintln(cmd.ErrOrStderr(), "Error, while saving tasks:", err)
+			return
+		}
+
+		fmt.Println("New task successfully added:", newTask.Title)
+
 
 	},
 
