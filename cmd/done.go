@@ -5,28 +5,27 @@ Copyright © 2026  Joshimore <https://github.com/Joshimore/AlwaysDO_app>
 package cmd
 
 import (
-	"fmt"
-	"strconv"
-	"github.com/spf13/cobra"
 	"alwaysdo/internal/storage"
 	"alwaysdo/internal/todo"
+	"fmt"
+	"github.com/spf13/cobra"
+	"strconv"
+	"time"
 )
 
 // doneCmd represents the done command
 var doneCmd = &cobra.Command{
 	Use:   "done <id>",
 	Short: "Mark a task as done",
-	Long: `Mark an existing task as completed by its ID`,
-	Args: cobra.ExactArgs(1),
+	Long:  `Mark an existing task as completed by its ID`,
+	Args:  cobra.ExactArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
 		id, err := strconv.Atoi(args[0])
 
-		if err != nil{
+		if err != nil {
 			fmt.Fprintln(cmd.ErrOrStderr(), "Invalid task ID:", err)
 			return
 		}
-
-		fmt.Println("Task ID:", id)
 
 		path := "tasks.json"
 
@@ -36,16 +35,30 @@ var doneCmd = &cobra.Command{
 			return
 		}
 
-		fmt.Println("Total tasks:", len(tasks))
-
 		index, found := todo.FindTask(tasks, id)
 
-		if !found{
+		if !found {
 			fmt.Fprintln(cmd.ErrOrStderr(), "Task not found")
 			return
 		}
 
-		fmt.Println("Found task:", tasks[index].Title)
+		if tasks[index].Done {
+			fmt.Println("Task is already completed.")
+			return
+		}
+
+		tasks[index].Done = true
+
+		now := time.Now()
+
+		tasks[index].CompletedAt = &now
+
+		err = storage.SaveTasks(path, tasks)
+		if err != nil {
+			fmt.Fprintln(cmd.ErrOrStderr(), err)
+		}
+
+		fmt.Println("Task successfully completed:", tasks[index].Title)
 	},
 }
 
