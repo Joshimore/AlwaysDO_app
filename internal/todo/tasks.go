@@ -36,4 +36,12 @@ func NextID(tasks []Task) int {
 
 }
 
-//func FindTask(tasks []Task, id int) (int, bool){}
+func FindTask(tasks []Task, id int) (int, bool){
+	for elementIndex, task := range tasks{
+		if id == task.ID{
+			return elementIndex, true
+		}	
+
+	}
+	return -1, false
+}
