@@ -42,7 +42,16 @@ var listCmd = &cobra.Command{
 				status = "Completed"
 			}
 
-			fmt.Println(task.ID, task.Category, task.Title, status)
+			createdAt := task.CreatedAt.Format("02.01.2006")
+
+			completedAt := "-"
+
+			if task.CompletedAt != nil{
+				completedAt = task.CompletedAt.Format("02.01.2006")
+				
+			}
+
+			fmt.Println(task.ID, task.Category, task.Title, status, createdAt, completedAt)
 		}
 	},
 }
