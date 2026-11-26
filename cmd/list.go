@@ -5,40 +5,46 @@ Copyright © 2026 Joshimore <https://github.com/Joshimore/AlwaysDO_app>
 package cmd
 
 import (
+	"alwaysdo/internal/storage"
 	"fmt"
 	"github.com/spf13/cobra"
-	"alwaysdo/internal/storage"
+	"os"
+	"text/tabwriter"
 )
 
 // listCmd represents the list command
 var listCmd = &cobra.Command{
 	Use:   "list",
 	Short: "shows a list of tasks",
-	Long: `Shows all existing tasks in a formatted table`,
-	Args: cobra.NoArgs,
+	Long:  `Shows all existing tasks in a formatted table`,
+	Args:  cobra.NoArgs,
 	Run: func(cmd *cobra.Command, args []string) {
 		path := "tasks.json"
 
 		tasks, err := storage.LoadTasks(path)
-		if err != nil{
+		if err != nil {
 			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading tasks:", err)
 			return
 		}
 
-		if len(tasks) == 0{
+		if len(tasks) == 0 {
 			fmt.Println("No tasks found.")
 			return
 		}
 
 		fmt.Println("Total tasks:", len(tasks))
 
-		for elementIndex := range tasks{
+		writer := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
+
+		fmt.Fprintln(writer, "ID\tCategory\tTask\tStatus\tCreatedAt\tCompletedAt")
+
+		for elementIndex := range tasks {
 
 			task := tasks[elementIndex]
 
 			status := "Pending"
 
-			if task.Done{
+			if task.Done {
 				status = "Completed"
 			}
 
@@ -46,13 +52,22 @@ var listCmd = &cobra.Command{
 
 			completedAt := "-"
 
-			if task.CompletedAt != nil{
+			if task.CompletedAt != nil {
 				completedAt = task.CompletedAt.Format("02.01.2006")
-				
+
 			}
 
-			fmt.Println(task.ID, task.Category, task.Title, status, createdAt, completedAt)
+			fmt.Fprintf(writer, "%d\t%s\t%s\t%s\t%s\t%s\n",
+				task.ID,
+				task.Category,
+				task.Title,
+				status,
+				createdAt,
+				completedAt,
+			)
 		}
+
+		writer.Flush()
 	},
 }
 
