@@ -1,27 +1,49 @@
 /*
-Copyright © 2026 NAME HERE <EMAIL ADDRESS>
-
+Copyright © 2026 Joshimore <https://github.com/Joshimore/AlwaysDO_app>
 */
+
 package cmd
 
 import (
 	"fmt"
-
 	"github.com/spf13/cobra"
+	"alwaysdo/internal/storage"
 )
 
 // listCmd represents the list command
 var listCmd = &cobra.Command{
 	Use:   "list",
-	Short: "A brief description of your command",
-	Long: `A longer description that spans multiple lines and likely contains examples
-and usage of using your command. For example:
-
-Cobra is a CLI library for Go that empowers applications.
-This application is a tool to generate the needed files
-to quickly create a Cobra application.`,
+	Short: "shows a list of tasks",
+	Long: `Shows all existing tasks in a formatted table`,
+	Args: cobra.NoArgs,
 	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Println("list called")
+		path := "tasks.json"
+
+		tasks, err := storage.LoadTasks(path)
+		if err != nil{
+			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading tasks:", err)
+			return
+		}
+
+		if len(tasks) == 0{
+			fmt.Println("No tasks found.")
+			return
+		}
+
+		fmt.Println("Total tasks:", len(tasks))
+
+		for elementIndex := range tasks{
+
+			task := tasks[elementIndex]
+
+			status := "Pending"
+
+			if task.Done{
+				status = "Completed"
+			}
+
+			fmt.Println(task.ID, task.Category, task.Title, status)
+		}
 	},
 }
 

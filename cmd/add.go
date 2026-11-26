@@ -2,7 +2,6 @@
 Copyright © 2026 Joshimore <https://github.com/Joshimore/AlwaysDO_app>
 */
 
-
 package cmd
 
 import (
@@ -35,13 +34,12 @@ var addCmd = &cobra.Command{
 		tasks = append(tasks, newTask)
 
 		err = storage.SaveTasks(path, tasks)
-		if err != nil{
+		if err != nil {
 			fmt.Fprintln(cmd.ErrOrStderr(), "Error, while saving tasks:", err)
 			return
 		}
 
 		fmt.Println("New task successfully added:", newTask.Title)
-
 
 	},
 
