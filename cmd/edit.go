@@ -1,23 +1,22 @@
 /*
 Copyright © 2026 NAME HERE <EMAIL ADDRESS>
-
 */
 package cmd
 
 import (
-	"fmt"
-	"strconv"
-	"strings"
 	"alwaysdo/internal/storage"
 	"alwaysdo/internal/todo"
+	"fmt"
 	"github.com/spf13/cobra"
+	"strconv"
+	"strings"
 )
 
 // editCmd represents the edit command
 var editCmd = &cobra.Command{
 	Use:   "edit <id> <new title>",
 	Short: "Edit an existing task",
-	Long: `Update the title of an existing task by its ID.`,
+	Long:  `Update the title of an existing task by its ID.`,
 	Args:  cobra.ExactArgs(2),
 	Run: func(cmd *cobra.Command, args []string) {
 		id, err := strconv.Atoi(args[0])
@@ -28,7 +27,7 @@ var editCmd = &cobra.Command{
 
 		newTitle := strings.TrimSpace(args[1])
 
-		if newTitle == ""{
+		if newTitle == "" {
 			fmt.Fprintln(cmd.ErrOrStderr(), "Task title cannot be empty.")
 			return
 		}
@@ -41,7 +40,7 @@ var editCmd = &cobra.Command{
 			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading tasks:", err)
 			return
 		}
-		
+
 		index, found := todo.FindTask(tasks, id)
 		if !found {
 			fmt.Fprintln(cmd.ErrOrStderr(), "Task not found")
