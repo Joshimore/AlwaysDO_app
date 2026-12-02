@@ -17,20 +17,25 @@ var addCmd = &cobra.Command{
 	Short: "A command to add a task to the list",
 
 	Run: func(cmd *cobra.Command, args []string) {
+
+		category, err := cmd.Flags().GetString("category")
+		if err != nil {
+			fmt.Fprintln(cmd.ErrOrStderr(), "Error getting category:", err)
+			return
+		}
+
 		path := "tasks.json"
 
 		tasks, err := storage.LoadTasks(path)
 
 		if err != nil {
-			fmt.Println(cmd.ErrOrStderr(), "Error loading tasks:", err)
+			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading tasks:", err)
 			return
 		}
 
-		fmt.Println("Existing tasks:", len(tasks))
-
 		id := todo.NextID(tasks)
 
-		newTask := todo.NewTask(id, args[0], "general")
+		newTask := todo.NewTask(id, args[0], category)
 		tasks = append(tasks, newTask)
 
 		err = storage.SaveTasks(path, tasks)
@@ -58,4 +63,6 @@ func init() {
 	// Cobra supports local flags which will only run when this command
 	// is called directly, e.g.:
 	// addCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
+
+	addCmd.Flags().StringP("category", "c", "general", "Task category")
 }

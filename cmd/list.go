@@ -6,6 +6,7 @@ package cmd
 
 import (
 	"alwaysdo/internal/storage"
+	"alwaysdo/internal/todo"
 	"fmt"
 	"github.com/spf13/cobra"
 	"os"
@@ -19,6 +20,24 @@ var listCmd = &cobra.Command{
 	Long:  `Shows all existing tasks in a formatted table`,
 	Args:  cobra.NoArgs,
 	Run: func(cmd *cobra.Command, args []string) {
+
+		category, err := cmd.Flags().GetString("category")
+		if err != nil {
+			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading a category:", err)
+			return
+		}
+
+		statusFilter, err := cmd.Flags().GetString("status")
+		if err != nil {
+			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading status:", err)
+			return
+		}
+
+		if statusFilter != "" && statusFilter != "pending" && statusFilter != "completed" {
+			fmt.Fprintln(cmd.ErrOrStderr(), "Invalid status. Use pending or completed.")
+			return
+		}
+
 		path := "tasks.json"
 
 		tasks, err := storage.LoadTasks(path)
@@ -26,6 +45,8 @@ var listCmd = &cobra.Command{
 			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading tasks:", err)
 			return
 		}
+
+		tasks = todo.FilterTasks(tasks, category, statusFilter)
 
 		if len(tasks) == 0 {
 			fmt.Println("No tasks found.")
@@ -83,4 +104,7 @@ func init() {
 	// Cobra supports local flags which will only run when this command
 	// is called directly, e.g.:
 	// listCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
+
+	listCmd.Flags().StringP("category", "c", "", "Filter tasks by category")
+	listCmd.Flags().StringP("status", "s", "", "Filter tasks by status")
 }

@@ -45,3 +45,31 @@ func FindTask(tasks []Task, id int) (int, bool) {
 	}
 	return -1, false
 }
+
+func FilterTasks(tasks []Task, category, statusFilter string) []Task {
+	if category == "" && statusFilter == "" {
+		return tasks
+	}
+
+	filteredTasks := make([]Task, 0)
+
+	for elementIndex := range tasks {
+		task := tasks[elementIndex]
+
+		if category != "" && task.Category != category {
+			continue
+		}
+
+		if statusFilter == "pending" && task.Done {
+			continue
+		}
+
+		if statusFilter == "completed" && !task.Done {
+			continue
+		}
+
+		filteredTasks = append(filteredTasks, task)
+	}
+
+	return filteredTasks
+}
