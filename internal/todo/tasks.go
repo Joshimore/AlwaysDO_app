@@ -5,6 +5,7 @@ Copyright © 2026 Joshimore <https://github.com/Joshimore/AlwaysDO_app>
 package todo
 
 import (
+	"sort"
 	"time"
 )
 
@@ -72,4 +73,19 @@ func FilterTasks(tasks []Task, category, statusFilter string) []Task {
 	}
 
 	return filteredTasks
+}
+
+func SortTasks(tasks []Task, sortBy string) {
+	switch sortBy {
+
+	case "id":
+		sort.SliceStable(tasks, func(i, j int) bool {
+			return tasks[i].ID < tasks[j].ID
+		})
+
+	case "created":
+		sort.SliceStable(tasks, func(i, j int) bool {
+			return tasks[i].CreatedAt.Before(tasks[j].CreatedAt)
+		})
+	}
 }

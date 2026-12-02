@@ -14,10 +14,10 @@ import (
 
 // editCmd represents the edit command
 var editCmd = &cobra.Command{
-	Use:   "edit <id> <new title>",
+	Use:   "edit <id> [new title]",
 	Short: "Edit an existing task",
-	Long:  `Update the title of an existing task by its ID.`,
-	Args:  cobra.ExactArgs(2),
+	Long:  `Update the title or category of an existing task by its ID.`,
+	Args:  cobra.RangeArgs(1, 2),
 	Run: func(cmd *cobra.Command, args []string) {
 		id, err := strconv.Atoi(args[0])
 		if err != nil {
@@ -25,10 +25,37 @@ var editCmd = &cobra.Command{
 			return
 		}
 
-		newTitle := strings.TrimSpace(args[1])
+		newTitle := ""
+		titleProvided := len(args) == 2
 
-		if newTitle == "" {
-			fmt.Fprintln(cmd.ErrOrStderr(), "Task title cannot be empty.")
+		if titleProvided {
+			newTitle = strings.TrimSpace(args[1])
+
+			if newTitle == "" {
+				fmt.Fprintln(cmd.ErrOrStderr(), "Task title cannot be empty.")
+				return
+			}
+		}
+
+		category, err := cmd.Flags().GetString("category")
+		if err != nil {
+			fmt.Fprintln(cmd.ErrOrStderr(), "Error getting category:", err)
+			return
+		}
+
+		categoryProvided := cmd.Flags().Changed("category")
+
+		if categoryProvided {
+			category = strings.TrimSpace(category)
+
+			if category == "" {
+				fmt.Fprintln(cmd.ErrOrStderr(), "Category cannot be empty.")
+				return
+			}
+		}
+
+		if !titleProvided && !categoryProvided {
+			fmt.Fprintln(cmd.ErrOrStderr(), "Nothing to update.")
 			return
 		}
 
@@ -47,8 +74,13 @@ var editCmd = &cobra.Command{
 			return
 		}
 
-		oldTitle := tasks[index].Title
-		tasks[index].Title = newTitle
+		if titleProvided {
+			tasks[index].Title = newTitle
+		}
+
+		if categoryProvided {
+			tasks[index].Category = category
+		}
 
 		err = storage.SaveTasks(path, tasks)
 		if err != nil {
@@ -56,7 +88,7 @@ var editCmd = &cobra.Command{
 			return
 		}
 
-		fmt.Printf("Task successfully updated: %s -> %s\n", oldTitle, newTitle)
+		fmt.Println("Task successfully updated:", tasks[index].Title)
 
 	},
 }
@@ -73,4 +105,5 @@ func init() {
 	// Cobra supports local flags which will only run when this command
 	// is called directly, e.g.:
 	// editCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
+	editCmd.Flags().StringP("category", "c", "", "Update task category")
 }

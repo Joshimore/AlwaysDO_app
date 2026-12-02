@@ -38,7 +38,21 @@ var listCmd = &cobra.Command{
 			return
 		}
 
+		sortBy, err := cmd.Flags().GetString("sort")
+		if err != nil {
+			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading sort category", err)
+			return
+		}
+
 		path := "tasks.json"
+
+		switch sortBy {
+		case "id", "created":
+
+		default:
+			fmt.Fprintln(cmd.ErrOrStderr(), "Invalid sorting option. Use id or created.")
+			return
+		}
 
 		tasks, err := storage.LoadTasks(path)
 		if err != nil {
@@ -47,6 +61,8 @@ var listCmd = &cobra.Command{
 		}
 
 		tasks = todo.FilterTasks(tasks, category, statusFilter)
+
+		todo.SortTasks(tasks, sortBy)
 
 		if len(tasks) == 0 {
 			fmt.Println("No tasks found.")
@@ -107,4 +123,5 @@ func init() {
 
 	listCmd.Flags().StringP("category", "c", "", "Filter tasks by category")
 	listCmd.Flags().StringP("status", "s", "", "Filter tasks by status")
+	listCmd.Flags().StringP("sort", "o", "id", "Sort tasks by field")
 }
