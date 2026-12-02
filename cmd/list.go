@@ -44,8 +44,6 @@ var listCmd = &cobra.Command{
 			return
 		}
 
-		path := "tasks.json"
-
 		switch sortBy {
 		case "id", "created":
 
@@ -54,7 +52,7 @@ var listCmd = &cobra.Command{
 			return
 		}
 
-		tasks, err := storage.LoadTasks(path)
+		tasks, err := storage.LoadTasks(tasksPath)
 		if err != nil {
 			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading tasks:", err)
 			return

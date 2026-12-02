@@ -27,9 +27,7 @@ var doneCmd = &cobra.Command{
 			return
 		}
 
-		path := "tasks.json"
-
-		tasks, err := storage.LoadTasks(path)
+		tasks, err := storage.LoadTasks(tasksPath)
 		if err != nil {
 			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading tasks:", err)
 			return
@@ -53,7 +51,7 @@ var doneCmd = &cobra.Command{
 
 		tasks[index].CompletedAt = &now
 
-		err = storage.SaveTasks(path, tasks)
+		err = storage.SaveTasks(tasksPath, tasks)
 		if err != nil {
 			fmt.Fprintln(cmd.ErrOrStderr(), err)
 		}

@@ -59,9 +59,7 @@ var editCmd = &cobra.Command{
 			return
 		}
 
-		path := "tasks.json"
-
-		tasks, err := storage.LoadTasks(path)
+		tasks, err := storage.LoadTasks(tasksPath)
 
 		if err != nil {
 			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading tasks:", err)
@@ -82,7 +80,7 @@ var editCmd = &cobra.Command{
 			tasks[index].Category = category
 		}
 
-		err = storage.SaveTasks(path, tasks)
+		err = storage.SaveTasks(tasksPath, tasks)
 		if err != nil {
 			fmt.Fprintln(cmd.ErrOrStderr(), "Error saving task", err)
 			return

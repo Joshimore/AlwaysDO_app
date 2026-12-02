@@ -24,9 +24,7 @@ var addCmd = &cobra.Command{
 			return
 		}
 
-		path := "tasks.json"
-
-		tasks, err := storage.LoadTasks(path)
+		tasks, err := storage.LoadTasks(tasksPath)
 
 		if err != nil {
 			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading tasks:", err)
@@ -38,7 +36,7 @@ var addCmd = &cobra.Command{
 		newTask := todo.NewTask(id, args[0], category)
 		tasks = append(tasks, newTask)
 
-		err = storage.SaveTasks(path, tasks)
+		err = storage.SaveTasks(tasksPath, tasks)
 		if err != nil {
 			fmt.Fprintln(cmd.ErrOrStderr(), "Error, while saving tasks:", err)
 			return

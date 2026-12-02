@@ -25,9 +25,7 @@ var deleteCmd = &cobra.Command{
 			return
 		}
 
-		path := "tasks.json"
-
-		tasks, err := storage.LoadTasks(path)
+		tasks, err := storage.LoadTasks(tasksPath)
 
 		if err != nil {
 			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading tasks:", err)
@@ -44,7 +42,7 @@ var deleteCmd = &cobra.Command{
 
 		tasks = append(tasks[:index], tasks[index+1:]...)
 
-		err = storage.SaveTasks(path, tasks)
+		err = storage.SaveTasks(tasksPath, tasks)
 		if err != nil {
 			fmt.Fprintln(cmd.ErrOrStderr(), "Error saving task", err)
 			return
