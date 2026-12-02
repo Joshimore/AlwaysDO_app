@@ -40,10 +40,18 @@ var deleteCmd = &cobra.Command{
 			return
 		}
 
-		fmt.Println("Task to delete:", tasks[index].Title)
+		deletedTask := tasks[index].Title
 
 		tasks = append(tasks[:index], tasks[index+1:]...)
-		fmt.Println("Remaining tasks:", len(tasks))
+
+		err = storage.SaveTasks(path, tasks)
+		if err != nil {
+			fmt.Fprintln(cmd.ErrOrStderr(), "Error saving task", err)
+			return
+		}
+
+		fmt.Println("Task successfully deleted:", deletedTask)
+
 	},
 }
 
