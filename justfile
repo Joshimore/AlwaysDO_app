@@ -1,11 +1,14 @@
 
 ##Copyright © 2026 Joshimore <https://github.com/Joshimore/AlwaysDO_app>
 
-run *args:
-    go run . {{args}}
 
-fmt:
+check:
     go fmt ./...
+    go build ./...
+    go vet ./...
 
 clean:
-    rm -rf main
+    rm -f alwaysdo 
+
+build:
+    go build -o alwaysdo .

@@ -16,19 +16,19 @@ var addCmd = &cobra.Command{
 	Use:   "add <your task>",
 	Short: "A command to add a task to the list",
 
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 
 		category, err := cmd.Flags().GetString("category")
 		if err != nil {
-			fmt.Fprintln(cmd.ErrOrStderr(), "Error getting category:", err)
-			return
+			return fmt.Errorf("Error getting category: %w", err)
+
 		}
 
 		tasks, err := storage.LoadTasks(tasksPath)
 
 		if err != nil {
-			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading tasks:", err)
-			return
+			return fmt.Errorf("Error loading tasks: %w", err)
+
 		}
 
 		id := todo.NextID(tasks)
@@ -38,11 +38,13 @@ var addCmd = &cobra.Command{
 
 		err = storage.SaveTasks(tasksPath, tasks)
 		if err != nil {
-			fmt.Fprintln(cmd.ErrOrStderr(), "Error, while saving tasks:", err)
-			return
+			return fmt.Errorf("Error, while saving tasks: %w", err)
+
 		}
 
 		fmt.Println("New task successfully added:", newTask.Title)
+
+		return nil
 
 	},
 

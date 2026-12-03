@@ -19,43 +19,38 @@ var listCmd = &cobra.Command{
 	Short: "shows a list of tasks",
 	Long:  `Shows all existing tasks in a formatted table`,
 	Args:  cobra.NoArgs,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 
 		category, err := cmd.Flags().GetString("category")
 		if err != nil {
-			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading a category:", err)
-			return
+			return fmt.Errorf("Error loading a category: %w", err)
 		}
 
 		statusFilter, err := cmd.Flags().GetString("status")
 		if err != nil {
-			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading status:", err)
-			return
+			return fmt.Errorf("Error loading status: %w", err)
 		}
-
 		if statusFilter != "" && statusFilter != "pending" && statusFilter != "completed" {
-			fmt.Fprintln(cmd.ErrOrStderr(), "Invalid status. Use pending or completed.")
-			return
+			return fmt.Errorf("invalid status: use pending or completed")
 		}
 
 		sortBy, err := cmd.Flags().GetString("sort")
 		if err != nil {
-			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading sort category", err)
-			return
+			return fmt.Errorf("Error loading sort category: %w", err)
+
 		}
 
 		switch sortBy {
 		case "id", "created":
 
 		default:
-			fmt.Fprintln(cmd.ErrOrStderr(), "Invalid sorting option. Use id or created.")
-			return
+			return fmt.Errorf("Invalid sorting option. Use id or created.")
+
 		}
 
 		tasks, err := storage.LoadTasks(tasksPath)
 		if err != nil {
-			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading tasks:", err)
-			return
+			return fmt.Errorf("error loading tasks: %w", err)
 		}
 
 		tasks = todo.FilterTasks(tasks, category, statusFilter)
@@ -64,7 +59,7 @@ var listCmd = &cobra.Command{
 
 		if len(tasks) == 0 {
 			fmt.Println("No tasks found.")
-			return
+			return nil
 		}
 
 		fmt.Println("Total tasks:", len(tasks))
@@ -102,7 +97,7 @@ var listCmd = &cobra.Command{
 			)
 		}
 
-		writer.Flush()
+		return writer.Flush()
 	},
 }
 

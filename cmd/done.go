@@ -54,6 +54,7 @@ var doneCmd = &cobra.Command{
 		err = storage.SaveTasks(tasksPath, tasks)
 		if err != nil {
 			fmt.Fprintln(cmd.ErrOrStderr(), err)
+			return
 		}
 
 		fmt.Println("Task successfully completed:", tasks[index].Title)
