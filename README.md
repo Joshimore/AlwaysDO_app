@@ -8,7 +8,6 @@ A lightweight and cozy TODO manager for your terminal, built with Go and Cobra.
 - Mark tasks as completed
 - Organize tasks by category
 - Filter and sort tasks
-- Local JSON storage
 
 ## Installation
 
