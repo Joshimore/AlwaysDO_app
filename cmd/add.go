@@ -9,6 +9,7 @@ import (
 	"alwaysdo/internal/todo"
 	"fmt"
 	"github.com/spf13/cobra"
+	"strings"
 )
 
 // addCmd represents the add command
@@ -18,10 +19,21 @@ var addCmd = &cobra.Command{
 
 	RunE: func(cmd *cobra.Command, args []string) error {
 
+		title := strings.TrimSpace(args[0])
+
+		if title == "" {
+			return fmt.Errorf("task title cannot be empty")
+		}
+
 		category, err := cmd.Flags().GetString("category")
 		if err != nil {
 			return fmt.Errorf("Error getting category: %w", err)
 
+		}
+
+		category = strings.TrimSpace(category)
+		if category == "" {
+			return fmt.Errorf("category cannot be empty")
 		}
 
 		tasks, err := storage.LoadTasks(tasksPath)
@@ -33,7 +45,7 @@ var addCmd = &cobra.Command{
 
 		id := todo.NextID(tasks)
 
-		newTask := todo.NewTask(id, args[0], category)
+		newTask := todo.NewTask(id, title, category)
 		tasks = append(tasks, newTask)
 
 		err = storage.SaveTasks(tasksPath, tasks)

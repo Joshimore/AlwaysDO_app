@@ -19,30 +19,27 @@ var doneCmd = &cobra.Command{
 	Short: "Mark a task as done",
 	Long:  `Mark an existing task as completed by its ID`,
 	Args:  cobra.ExactArgs(1),
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		id, err := strconv.Atoi(args[0])
 
 		if err != nil {
-			fmt.Fprintln(cmd.ErrOrStderr(), "Invalid task ID:", err)
-			return
+			return fmt.Errorf("Invalid task ID: %w", err)
 		}
 
 		tasks, err := storage.LoadTasks(tasksPath)
 		if err != nil {
-			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading tasks:", err)
-			return
+			return fmt.Errorf("Error loading tasks: %w", err)
 		}
 
 		index, found := todo.FindTask(tasks, id)
 
 		if !found {
-			fmt.Fprintln(cmd.ErrOrStderr(), "Task not found")
-			return
+			return fmt.Errorf("Task not found")
 		}
 
 		if tasks[index].Done {
 			fmt.Println("Task is already completed.")
-			return
+			return nil
 		}
 
 		tasks[index].Done = true
@@ -53,11 +50,13 @@ var doneCmd = &cobra.Command{
 
 		err = storage.SaveTasks(tasksPath, tasks)
 		if err != nil {
-			fmt.Fprintln(cmd.ErrOrStderr(), err)
-			return
+			return err
+
 		}
 
 		fmt.Println("Task successfully completed:", tasks[index].Title)
+
+		return nil
 	},
 }
 

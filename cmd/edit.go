@@ -18,11 +18,11 @@ var editCmd = &cobra.Command{
 	Short: "Edit an existing task",
 	Long:  `Update the title or category of an existing task by its ID.`,
 	Args:  cobra.RangeArgs(1, 2),
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		id, err := strconv.Atoi(args[0])
 		if err != nil {
-			fmt.Fprintln(cmd.ErrOrStderr(), "Invalid task ID:", err)
-			return
+			return fmt.Errorf("Invalid task ID: %w", err)
+
 		}
 
 		newTitle := ""
@@ -32,15 +32,15 @@ var editCmd = &cobra.Command{
 			newTitle = strings.TrimSpace(args[1])
 
 			if newTitle == "" {
-				fmt.Fprintln(cmd.ErrOrStderr(), "Task title cannot be empty.")
-				return
+				return fmt.Errorf("Task title cannot be empty.")
+
 			}
 		}
 
 		category, err := cmd.Flags().GetString("category")
 		if err != nil {
-			fmt.Fprintln(cmd.ErrOrStderr(), "Error getting category:", err)
-			return
+			return fmt.Errorf("Error getting category: %w", err)
+
 		}
 
 		categoryProvided := cmd.Flags().Changed("category")
@@ -49,27 +49,27 @@ var editCmd = &cobra.Command{
 			category = strings.TrimSpace(category)
 
 			if category == "" {
-				fmt.Fprintln(cmd.ErrOrStderr(), "Category cannot be empty.")
-				return
+				return fmt.Errorf("Category cannot be empty.")
+
 			}
 		}
 
 		if !titleProvided && !categoryProvided {
-			fmt.Fprintln(cmd.ErrOrStderr(), "Nothing to update.")
-			return
+			return fmt.Errorf("Nothing to update.")
+
 		}
 
 		tasks, err := storage.LoadTasks(tasksPath)
 
 		if err != nil {
-			fmt.Fprintln(cmd.ErrOrStderr(), "Error loading tasks:", err)
-			return
+			return fmt.Errorf("Error loading tasks: %w", err)
+
 		}
 
 		index, found := todo.FindTask(tasks, id)
 		if !found {
-			fmt.Fprintln(cmd.ErrOrStderr(), "Task not found")
-			return
+			return fmt.Errorf("Task not found")
+
 		}
 
 		if titleProvided {
@@ -82,11 +82,13 @@ var editCmd = &cobra.Command{
 
 		err = storage.SaveTasks(tasksPath, tasks)
 		if err != nil {
-			fmt.Fprintln(cmd.ErrOrStderr(), "Error saving task", err)
-			return
+			return fmt.Errorf("Error saving task: %w", err)
+
 		}
 
 		fmt.Println("Task successfully updated:", tasks[index].Title)
+
+		return nil
 
 	},
 }
