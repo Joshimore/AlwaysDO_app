@@ -2,4 +2,5 @@
 /tasks.json
 /alwaysdo
 /bin/
-/task_test.go
+
+*_test.go
