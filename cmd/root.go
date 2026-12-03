@@ -13,12 +13,13 @@ const tasksPath = "tasks.json"
 
 // rootCmd represents the base command when called without any subcommands
 var rootCmd = &cobra.Command{
-	Use:   "alwaysdo",
-	Short: "A super cool, cozy, interesting TODO manager for your terminal",
-	Long: `AlwaysDo is a lightweight and super useful command-line TODO aplication
+	Use:     "alwaysdo",
+	Version: "1.0.0",
+	Short:   "A super cool, cozy, interesting TODO manager for your terminal",
+	Long: `AlwaysDo is a lightweight and super useful command-line TODO application
 built with GO and Cobra.
 
-It allows you to manilulate your tasks. Create, add, list, complete 
+It allows you to manipulate your tasks. Create, add, list, complete 
 without leaving your terminal.`,
 	// Uncomment the following line if your bare application
 	// has an action associated with it:
@@ -43,5 +44,5 @@ func init() {
 
 	// Cobra also supports local flags, which will only run
 	// when this action is called directly.
-	rootCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
+	//rootCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
 }
